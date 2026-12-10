@@ -25,6 +25,22 @@ interface GeocodeFeature {
   center: [number, number];
 }
 
+function isGeocodeFeature(value: unknown): value is GeocodeFeature {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "id" in value &&
+    typeof value.id === "string" &&
+    "place_name" in value &&
+    typeof value.place_name === "string" &&
+    "center" in value &&
+    Array.isArray(value.center) &&
+    value.center.length === 2 &&
+    typeof value.center[0] === "number" &&
+    typeof value.center[1] === "number"
+  );
+}
+
 const LAGOS: MapCoords = { latitude: 6.5244, longitude: 3.3792 };
 
 /** Map + place search for picking coordinates. Client-only (dynamic map). */
@@ -47,8 +63,12 @@ export default function LocationPicker({ initial, onConfirm, onCancel }: Locatio
       const res = await fetch(
         `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(value)}.json?access_token=${token}&country=NG&limit=5`,
       );
-      const data = await res.json();
-      setResults(data.features ?? []);
+      const data: unknown = await res.json();
+      if (typeof data === "object" && data !== null && "features" in data && Array.isArray(data.features)) {
+        setResults(data.features.filter(isGeocodeFeature));
+      } else {
+        setResults([]);
+      }
     } catch {
       setResults([]);
     } finally {

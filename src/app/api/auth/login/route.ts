@@ -4,7 +4,17 @@ import { cookies } from 'next/headers';
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
+    const body: unknown = await request.json();
+    if (
+      typeof body !== 'object' ||
+      body === null ||
+      !('email' in body) ||
+      typeof body.email !== 'string' ||
+      !('password' in body) ||
+      typeof body.password !== 'string'
+    ) {
+      return NextResponse.json({ message: 'Email and password are required' }, { status: 400 });
+    }
     const { email, password } = body;
 
     // Call Backend API

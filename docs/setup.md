@@ -72,7 +72,13 @@ pnpm cf-typegen
 
 Set the `NEXT_PUBLIC_*` build variables before running the build/deploy commands. Configure server-only production secrets in Cloudflare; for example, use `pnpm exec wrangler secret put GOOGLE_WEB_CLIENT_SECRET`. Set the production `GOOGLE_WEB_REDIRECT_URI` to the deployed app's `/api/auth/google/callback` URL. Local Wrangler development uses `.dev.vars`; this file is local-only and must not be committed.
 
-The migration has **not** configured an incremental cache. The migrator reported that cache setup is still required; review the [OpenNext Cloudflare caching guide](https://opennext.js.org/cloudflare/caching) and configure the required bindings before production use. The generated config currently leaves the example R2 cache commented out.
+OpenNext uses the R2 incremental cache configured in `open-next.config.ts` and `wrangler.jsonc`. Create the production bucket once in the Cloudflare account used by Wrangler before uploading or deploying:
+
+```bash
+pnpm exec wrangler r2 bucket create handyman-opennext-cache
+```
+
+`pnpm preview` uses Wrangler's local R2 emulation and does not create or populate the production bucket. The app does not currently use timed or on-demand revalidation, so it does not need the OpenNext Durable Object queue or tag-cache bindings. If those revalidation features are added, configure their required bindings as described in the [OpenNext Cloudflare caching guide](https://opennext.js.org/cloudflare/caching).
 
 OpenNext warns that Windows is not fully supported and recommends WSL. The first `pnpm preview` attempt on Windows built the Next.js application and passed TypeScript checks, but failed while bundling middleware because Windows denied creation of a symlink (`EPERM`). OpenNext also warns that Node.js middleware support on Cloudflare is experimental; this app uses Next.js `src/proxy.ts` for route protection. Additionally, the installed adapter declares peer support for Next.js `>=15.5.28 <16 || >=16.4.1`, while this project currently uses Next.js `16.3.5`; resolve that version mismatch before treating Cloudflare deployment as validated.
 

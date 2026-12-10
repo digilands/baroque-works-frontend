@@ -19,6 +19,16 @@
 			"service": "handyman"
 		}
 	],
+	"r2_buckets": [
+		{
+			"binding": "NEXT_INC_CACHE_R2_BUCKET",
+			"bucket_name": "handyman-opennext-cache"
+		},
+		{
+			"bucket_name": "handyman-opennext-cache",
+			"binding": "handyman_opennext_cache"
+		}
+	],
 	"images": {
 		// Enable image optimization
 		// see https://opennext.js.org/cloudflare/howtos/image
