@@ -45,6 +45,8 @@ For Cloudflare builds, provide the `NEXT_PUBLIC_*` variables in the build enviro
 | `pnpm test`        | Vitest unit tests (jsdom, `src/**/*.test.ts(x)`)         |
 | `pnpm test:watch`  | Vitest watch mode                                        |
 | `pnpm test:e2e`    | Playwright E2E (`e2e/`, boots `pnpm dev`)                |
+| `pnpm storybook`   | Start Storybook at `http://localhost:6006`               |
+| `pnpm build-storybook` | Build the Storybook UI                               |
 | `pnpm gen:types`   | Regenerate `src/types/api.d.ts` from `context/swagger.yaml` |
 | `pnpm make`        | Interactive scaffolder (components, utils, pages)        |
 
@@ -57,7 +59,7 @@ See [docs/testing.md](testing.md).
 
 ## Cloudflare Workers
 
-The project is configured for Cloudflare Workers using `@opennextjs/cloudflare`. `wrangler.jsonc` defines the Worker (`handyman`), static assets, image optimization binding, and self-reference service; `open-next.config.ts` contains the adapter configuration. `next.config.ts` initializes the Cloudflare platform proxy for local development.
+The project is deployed to Cloudflare Workers using `@opennextjs/cloudflare`. `wrangler.jsonc` defines the Worker (`handyman`), static assets, image optimization binding, and self-reference service; `open-next.config.ts` contains the adapter configuration. `next.config.ts` initializes the Cloudflare platform proxy for local development.
 
 ```bash
 # Preview the production-style Worker locally
@@ -80,7 +82,7 @@ pnpm exec wrangler r2 bucket create handyman-opennext-cache
 
 `pnpm preview` uses Wrangler's local R2 emulation and does not create or populate the production bucket. The app does not currently use timed or on-demand revalidation, so it does not need the OpenNext Durable Object queue or tag-cache bindings. If those revalidation features are added, configure their required bindings as described in the [OpenNext Cloudflare caching guide](https://opennext.js.org/cloudflare/caching).
 
-OpenNext warns that Windows is not fully supported and recommends WSL. The first `pnpm preview` attempt on Windows built the Next.js application and passed TypeScript checks, but failed while bundling middleware because Windows denied creation of a symlink (`EPERM`). OpenNext also warns that Node.js middleware support on Cloudflare is experimental; this app uses Next.js `src/proxy.ts` for route protection. Additionally, the installed adapter declares peer support for Next.js `>=15.5.28 <16 || >=16.4.1`, while this project currently uses Next.js `16.3.5`; resolve that version mismatch before treating Cloudflare deployment as validated.
+The team reports that the Cloudflare Worker is live. The local adapter setup still has validation caveats: OpenNext warns that Windows is not fully supported and recommends WSL; a previous Windows preview attempt built the Next.js app and passed TypeScript checks, then failed while bundling middleware because Windows denied symlink creation (`EPERM`). OpenNext describes Node.js middleware support on Cloudflare as experimental; this app uses Next.js `src/proxy.ts` for route protection. The installed adapter (`1.20.15`) declares peer support for Next.js `>=15.5.28 <16 || >=16.4.1`, while this project uses `16.3.5`, so local preview and future deployment builds should account for that warning.
 
 ## Scaffolding
 

@@ -8,8 +8,8 @@ import HomeFilters, {
   FilterButton,
   countActiveFilters,
   type FeedChip,
-  type FeedFilterValues,
 } from "./HomeFilters";
+import { matchesServiceFilters, type FeedFilterValues } from "@/lib/service-filters";
 import { mapServiceItemToCard } from "@/lib/server/mappers";
 import { internalApi } from "@/lib/auth";
 import type { ProfessionSubCategory, ServiceFeedItem } from "@/lib/server/queries";
@@ -32,27 +32,6 @@ interface HomeServicesGridProps {
   subcategories?: ProfessionSubCategory[];
   /** Category id/code from the URL — client-side filter when items carry `category`. */
   categoryId?: string;
-}
-
-function parseNumber(value: string): number | null {
-  if (value === "") return null;
-  const n = Number(value);
-  return Number.isFinite(n) ? n : null;
-}
-
-function matchesFilters(card: ServiceCardData, f: FeedFilterValues): boolean {
-  if (f.pricingModel && card.rateType !== f.pricingModel) return false;
-  const min = parseNumber(f.minPrice);
-  const max = parseNumber(f.maxPrice);
-  if (min !== null && (card.priceValue ?? 0) < min) return false;
-  if (max !== null && (card.priceValue ?? 0) > max) return false;
-  const minRating = parseNumber(f.rating);
-  if (minRating !== null && card.profile.rating < minRating) return false;
-  const radiusKm = parseNumber(f.radius);
-  if (radiusKm !== null && card.distanceMeters != null) {
-    if (card.distanceMeters > radiusKm * 1000) return false;
-  }
-  return true;
 }
 
 function matchesSubcategory(
@@ -144,7 +123,7 @@ export default function HomeServicesGrid({
     if (activeSub !== "") {
       list = list.filter((c) => matchesSubcategory(c, activeSub, activeSubName));
     }
-    return list.filter((c) => matchesFilters(c, filters));
+    return list.filter((c) => matchesServiceFilters(c, filters));
   }, [activeSub, activeSubName, cards, categoryId, filters]);
 
   const activeCount = countActiveFilters(filters);

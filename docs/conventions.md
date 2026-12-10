@@ -86,7 +86,7 @@ Client data access goes through `src/lib/api.ts` functions wrapped by TanStack Q
 ## Git/CI
 
 - Branches: `main` (production) and `dev` (integration) on `origin`.
-- **Deploy target: Cloudflare Workers (migration in progress)** via OpenNext; see `docs/setup.md`. R2 incremental cache is configured; production bucket provisioning and upload/deploy validation are still outstanding.
+- **Deploy target: Cloudflare Workers (live deployment)** via OpenNext; the team reports the Worker is live. R2 incremental caching is configured; see `docs/setup.md` for current adapter compatibility and local validation caveats.
 - `.github/workflows/nextjs.yml` still exists but is **stale** — it builds a static `./out` for GitHub Pages, which no longer matches this app (no `output: 'export'`, and Pages deploys would break the BFF routes). It does not deploy the Cloudflare Worker; replace it with an appropriate deployment workflow when ready.
 - pnpm for dependencies. No pre-commit hooks.
 - Lint gate: 0 errors (warnings tolerated). Build gate: `pnpm build` must pass.

@@ -6,6 +6,39 @@ test.describe("guest browsing", () => {
     await expect(page.getByText("Expert Hands.")).toBeVisible({ timeout: 30_000 });
   });
 
+  test("landing auth links open login/signup while preserving the waitlist", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/");
+    await expect(page.getByRole("link", { name: "Log In" })).toHaveAttribute(
+      "href",
+      "/auth/login",
+    );
+    await expect(page.getByRole("link", { name: "Sign Up" })).toHaveAttribute(
+      "href",
+      "/auth/signup",
+    );
+    await expect(page.getByRole("link", { name: "Join Waitlist" })).toHaveAttribute(
+      "href",
+      "/waitlist",
+    );
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.reload();
+    await page.getByRole("button", { name: "Open menu" }).click();
+    await expect(page.getByRole("link", { name: "Log In" })).toHaveAttribute(
+      "href",
+      "/auth/login",
+    );
+    await expect(page.getByRole("link", { name: "Sign Up" })).toHaveAttribute(
+      "href",
+      "/auth/signup",
+    );
+    await expect(page.getByRole("link", { name: "Join Waitlist" })).toHaveAttribute(
+      "href",
+      "/waitlist",
+    );
+  });
+
   test("home page renders services section", async ({ page }) => {
     await page.goto("/home");
     // Either the feed loads or the empty state renders — both prove the RSC works.

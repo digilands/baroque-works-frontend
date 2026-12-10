@@ -39,7 +39,6 @@ const Navbar = () => {
 
         {user ? (
           <>
-            {/* TODO: All links currently redirect to /waitlist for early users. Use proper routes later. */}
             <Link href="/waitlist" className="text-sm font-semibold text-text hover:text-gold transition-colors">
               Dashboard
             </Link>
@@ -52,12 +51,11 @@ const Navbar = () => {
           </>
         ) : (
           <>
-            {/* TODO: All links currently redirect to /waitlist for early users. Use proper routes later. */}
-            <Link href="/waitlist" className="text-sm font-semibold text-text hover:text-gold transition-colors">
+            <Link href="/auth/login" className="text-sm font-semibold text-text hover:text-gold transition-colors">
               Log In
             </Link>
             <Link
-              href="/waitlist"
+              href="/auth/signup"
               className="bg-gold text-white px-5 py-2 rounded-full text-sm font-semibold hover:opacity-90 transition-opacity shadow-sm"
             >
               Sign Up
@@ -76,6 +74,7 @@ const Navbar = () => {
         </Link>
         <button
           className="text-text"
+          aria-label={isMenuOpen ? "Close menu" : "Open menu"}
           onClick={() => setIsMenuOpen(!isMenuOpen)}
         >
           <HugeiconsIcon icon={Menu01Icon} size={24} />
@@ -90,8 +89,8 @@ const Navbar = () => {
           <Link href="/waitlist" className="text-text font-medium" onClick={() => setIsMenuOpen(false)}>Find a Pro</Link>
           <Link href="/waitlist" className="text-text font-medium">About</Link>
           <div className="border-t border-gray-100 my-2 pt-2">
-            <Link href="/waitlist" className="block w-full text-center py-2 font-semibold" onClick={() => setIsMenuOpen(false)}>Log In</Link>
-            <Link href="/waitlist" className="block w-full bg-gold text-white text-center py-2 rounded-lg mt-2 font-semibold" onClick={() => setIsMenuOpen(false)}>Sign Up</Link>
+            <Link href="/auth/login" className="block w-full text-center py-2 font-semibold" onClick={() => setIsMenuOpen(false)}>Log In</Link>
+            <Link href="/auth/signup" className="block w-full bg-gold text-white text-center py-2 rounded-lg mt-2 font-semibold" onClick={() => setIsMenuOpen(false)}>Sign Up</Link>
           </div>
         </div>
       )}
