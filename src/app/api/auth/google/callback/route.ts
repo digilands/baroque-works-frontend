@@ -20,8 +20,9 @@ export async function GET(request: Request) {
   }
 
   // The backend's documented web flow returns an authorization code to its
-  // callback and sets the session cookies on its response. Forward those
-  // cookies to this origin so the BFF can authenticate subsequent requests.
+  // callback, which redirects back to this app with token query parameters.
+  // Exchange the code server-side, then route through this handler's token
+  // branch so it can set first-party cookies and resolve onboarding.
   if (!token && code) {
     try {
       const backendResponse = await backendApi.get('/auth/google/callback', {
@@ -29,8 +30,35 @@ export async function GET(request: Request) {
         maxRedirects: 0,
         validateStatus: (status) => status >= 200 && status < 400,
       });
-      const redirect = NextResponse.redirect(new URL('/dashboard', request.url));
+
+      const responseBody = backendResponse.data as {
+        accessToken?: string;
+        token?: string;
+        refreshToken?: string;
+        data?: { accessToken?: string; token?: string; refreshToken?: string };
+      } | undefined;
+      let exchangedToken = responseBody?.accessToken ?? responseBody?.token ?? responseBody?.data?.accessToken ?? responseBody?.data?.token;
+      let exchangedRefreshToken = responseBody?.refreshToken ?? responseBody?.data?.refreshToken;
+
+      const location = backendResponse.headers.location;
+      if (!exchangedToken && location) {
+        const backendRedirect = new URL(location, backendApi.defaults.baseURL);
+        exchangedToken = backendRedirect.searchParams.get('accessToken') ?? backendRedirect.searchParams.get('token') ?? undefined;
+        exchangedRefreshToken = backendRedirect.searchParams.get('refreshToken') ?? exchangedRefreshToken;
+      }
+
+      if (exchangedToken) {
+        const callback = new URL('/api/auth/google/callback', request.url);
+        callback.searchParams.set('accessToken', exchangedToken);
+        if (exchangedRefreshToken) callback.searchParams.set('refreshToken', exchangedRefreshToken);
+        return NextResponse.redirect(callback);
+      }
+
       const setCookies = backendResponse.headers['set-cookie'];
+      if (!setCookies?.length) {
+        return NextResponse.redirect(new URL('/auth/login?error=oauth_failed', request.url));
+      }
+      const redirect = NextResponse.redirect(new URL('/dashboard', request.url));
       for (const cookie of setCookies ?? []) {
         redirect.headers.append('set-cookie', cookie.replace(/;\s*Domain=[^;]+/i, ''));
       }

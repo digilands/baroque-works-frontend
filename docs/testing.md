@@ -2,6 +2,11 @@
 
 Two layers: **Vitest** for unit tests, **Playwright** for end-to-end.
 
+Storybook provides isolated UI previews for location-radius filtering and the
+job/service creation forms. Start it with `pnpm storybook` and open
+`http://localhost:6006`; these stories use mocked categories, mutations, and
+uploads, so they do not call the backend.
+
 ## Unit Tests (Vitest)
 
 ```bash

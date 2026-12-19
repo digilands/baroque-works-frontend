@@ -13,7 +13,7 @@ export function JobActionFooter({ onAccept, onDecline, price }: JobActionFooterP
     <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 mt-8 mb-10 relative z-20">
       <div className="max-w-5xl mx-auto flex items-center justify-between gap-4">
         <div className="hidden sm:block">
-           <p className="text-sm text-gray-500">Total Earnings</p>
+           <p className="text-sm text-gray-500">Estimated budget</p>
            <p className="text-xl font-bold text-gray-900">{price}</p>
         </div>
 

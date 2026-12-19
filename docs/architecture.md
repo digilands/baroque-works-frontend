@@ -155,10 +155,10 @@ Provider tree (root layout): `ClientProviders` → `Providers` (QueryClient) →
 
 ## Deployment
 
-- **Cloudflare Workers (migration in progress)** via `@opennextjs/cloudflare`. Wrangler config is in `wrangler.jsonc`; OpenNext config is in `open-next.config.ts`; static asset headers are in `public/_headers`.
+- **Cloudflare Workers (live deployment)** via `@opennextjs/cloudflare`. Wrangler config is in `wrangler.jsonc`; OpenNext config is in `open-next.config.ts`; static asset headers are in `public/_headers`.
 - Commands: `pnpm preview` builds and previews locally; `pnpm deploy` builds and deploys; `pnpm upload` builds and uploads without deploying. See `docs/setup.md` for environment variables and secrets.
 - OpenNext incremental caching uses the `handyman-opennext-cache` R2 bucket; create the bucket in Cloudflare before uploading or deploying. See `docs/setup.md`.
-- Validation caveats: OpenNext currently warns that this project's Next.js `16.3.5` is outside its declared peer range (`>=15.5.28 <16 || >=16.4.1`), and warns that Node.js middleware support on Cloudflare is experimental. On Windows, the initial preview build passed the Next.js build and type checks but failed while creating a middleware symlink (`EPERM`); OpenNext recommends WSL.
+- Deployment status: the team reports the Cloudflare Worker is live. The installed OpenNext adapter (`1.20.15`) declares support for Next.js `>=15.5.28 <16 || >=16.4.1`, while this repo uses Next.js `16.3.5`; local preview/build validation and future deployments should account for that peer-version warning. OpenNext also describes Node.js middleware support on Cloudflare as experimental. A previous Windows preview attempt failed while creating a middleware symlink (`EPERM`); OpenNext recommends WSL for Windows development.
 - Env vars: see `docs/setup.md`.
 - Gates: `pnpm build` (type-check + routes), `pnpm lint` (0 errors), `pnpm test`, `pnpm test:e2e`.
 - `prebuild` runs `rimraf .next` to avoid stale Turbopack cache crashes.

@@ -13,9 +13,12 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
+  const authBusy = loading || googleLoading;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (authBusy) return;
     setError("");
     setLoading(true);
 
@@ -30,7 +33,13 @@ export default function LoginPage() {
   };
 
   const handleGoogleLogin = () => {
-    window.location.href = `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/auth/google`;
+    if (googleLoading || loading) return;
+    setGoogleLoading(true);
+    // Give the browser a frame to show the progress indicator before leaving
+    // this page for the backend's Google OAuth flow.
+    window.setTimeout(() => {
+      window.location.assign(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/auth/google`);
+    }, 150);
   };
 
   return (
@@ -47,12 +56,13 @@ export default function LoginPage() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} aria-busy={authBusy} className="space-y-4">
           <div>
             <label className="block text-sm font-bold text-gray-700 mb-1">Email Address</label>
             <input
               type="email"
               required
+              disabled={authBusy}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-black focus:ring-1 focus:ring-black outline-none transition-all text-sm font-medium"
@@ -64,6 +74,7 @@ export default function LoginPage() {
             <label className="block text-sm font-bold text-gray-700 mb-1">Password</label>
             <PasswordInput
               required
+              disabled={authBusy}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               autoComplete="current-password"
@@ -74,7 +85,7 @@ export default function LoginPage() {
 
           <button
             type="submit"
-            disabled={loading}
+            disabled={authBusy}
             className="w-full bg-black text-white py-3.5 rounded-xl font-bold text-sm hover:bg-gray-800 transition-all disabled:opacity-70 disabled:cursor-not-allowed shadow-lg shadow-black/10"
           >
             {loading ? "Signing in..." : "Sign In"}
@@ -90,10 +101,21 @@ export default function LoginPage() {
         <button
           onClick={handleGoogleLogin}
           type="button"
-          className="w-full flex items-center justify-center gap-3 bg-white border border-gray-200 text-gray-700 py-3.5 rounded-xl font-bold text-sm hover:bg-gray-50 transition-all shadow-sm"
+          disabled={googleLoading || loading}
+          aria-live="polite"
+          className="w-full flex items-center justify-center gap-3 bg-white border border-gray-200 text-gray-700 py-3.5 rounded-xl font-bold text-sm hover:bg-gray-50 transition-all shadow-sm disabled:cursor-wait disabled:opacity-70"
         >
-          <HugeiconsIcon icon={GoogleIcon} size={20} />
-          Sign in with Google
+          {googleLoading ? (
+            <>
+              <span aria-hidden="true" className="h-4 w-4 rounded-full border-2 border-indigo-200 border-t-indigo-600 animate-spin" />
+              Connecting to Google…
+            </>
+          ) : (
+            <>
+              <HugeiconsIcon icon={GoogleIcon} size={20} />
+              Sign in with Google
+            </>
+          )}
         </button>
 
         <p className="mt-8 text-center text-sm text-gray-500">

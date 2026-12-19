@@ -42,6 +42,8 @@ The app runs at `http://localhost:3000`. A running NestJS backend is required fo
 | `pnpm test` | Run unit tests (Vitest) |
 | `pnpm test:watch` | Run unit tests in watch mode |
 | `pnpm test:e2e` | Run Playwright E2E tests |
+| `pnpm storybook` | Start Storybook at `http://localhost:6006` |
+| `pnpm build-storybook` | Build the Storybook UI |
 | `pnpm gen:types` | Regenerate `src/types/api.d.ts` from Swagger |
 | `pnpm make` | Scaffold UI components, utils, or pages |
 

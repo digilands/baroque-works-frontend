@@ -8,6 +8,7 @@ import {
   Calendar01Icon,
   Cancel01Icon,
   Coins01Icon,
+  CreditCardIcon,
   CustomerSupportIcon,
   DashboardSquare01Icon,
   Briefcase01Icon,
@@ -54,7 +55,7 @@ const Sidebar: React.FC<SidebarProps> = ({
         { name: "My jobs", href: "/dashboard/jobs", icon: Briefcase01Icon, badge: badges.jobs },
         { name: "My bookings", href: "/dashboard/bookings", icon: Calendar01Icon },
         { name: "Post a job", href: "/dashboard/jobs/create", icon: PlusSignIcon },
-        { name: "Earnings", href: "/dashboard/earnings", icon: Coins01Icon },
+        { name: "My spending", href: "/dashboard/spending", icon: CreditCardIcon },
         { name: "Calendar", href: "/dashboard/calendar", icon: Calendar01Icon },
         { name: "Messages", href: "/dashboard/messages", icon: Message01Icon, badge: badges.messages },
       ]
