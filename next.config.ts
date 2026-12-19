@@ -2,6 +2,10 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   /* config options here */
+  experimental: {
+    // Keep Next's config loader working in Storybook's isolated Webpack build.
+    useTypeScriptCli: false,
+  },
   images: {
     // placehold.co (and other SVG fallbacks) are safe, static placeholders.
     dangerouslyAllowSVG: true,
@@ -73,3 +77,5 @@ const nextConfig: NextConfig = {
 };
 
 export default nextConfig;
+
+import('@opennextjs/cloudflare').then(m => m.initOpenNextCloudflareForDev());

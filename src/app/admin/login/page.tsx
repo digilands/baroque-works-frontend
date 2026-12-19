@@ -21,8 +21,9 @@ export default function AdminLoginPage() {
       // login() resolves after the user is cached; re-read via /auth/me below.
       await login({ email, password });
       const res = await fetch("/api/auth/me");
-      const data = await res.json();
-      if (data?.user?.role === "admin") {
+      const data: unknown = await res.json();
+      const user = typeof data === "object" && data !== null && "user" in data ? data.user : null;
+      if (res.ok && typeof user === "object" && user !== null && "role" in user && user.role === "admin") {
         router.push("/admin");
       } else {
         await logout().catch(() => undefined);

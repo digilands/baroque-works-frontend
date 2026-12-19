@@ -42,7 +42,14 @@ export function useLogout() {
 }
 
 export function useSignup() {
+  const queryClient = useQueryClient();
+
   return useMutation({
     mutationFn: signupFn,
+    // Signup writes HTTP-only cookies in the BFF. Refresh the session query
+    // before the form navigates into authenticated onboarding.
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['user'] });
+    },
   });
 }

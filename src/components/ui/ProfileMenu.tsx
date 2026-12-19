@@ -12,6 +12,7 @@ import {
   Briefcase01Icon,
   StarIcon,
   Certificate01Icon,
+  DashboardSquare01Icon,
 } from "@hugeicons/core-free-icons";
 import { useAuth } from "@/context/AuthContext";
 import { isUnoptimizedSrc, normalizeImageSrc } from "@/lib/images";
@@ -38,12 +39,14 @@ export default function ProfileMenu() {
 
   const items = isHandyman
     ? [
+        { label: "Dashboard", href: "/dashboard", icon: DashboardSquare01Icon },
         { label: "Public portfolio", href: "/dashboard/profile", icon: Briefcase01Icon },
         { label: "Reviews", href: "/dashboard/profile#reviews", icon: StarIcon },
         { label: "Certifications", href: "/dashboard/profile#certifications", icon: Certificate01Icon },
         { label: "Settings", href: "/dashboard/profile", icon: Settings01Icon },
       ]
     : [
+        { label: "Dashboard", href: "/dashboard", icon: DashboardSquare01Icon },
         { label: "Payment methods", href: "/dashboard/profile#payments", icon: CreditCardIcon },
         { label: "Account settings", href: "/dashboard/profile", icon: Settings01Icon },
         { label: "Help & support", href: "/dashboard/profile#support", icon: HelpCircleIcon },

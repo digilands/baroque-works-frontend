@@ -39,7 +39,6 @@ const Navbar = () => {
 
         {user ? (
           <>
-            {/* TODO: All links currently redirect to /waitlist for early users. Use proper routes later. */}
             <Link href="/waitlist" className="text-sm font-semibold text-text hover:text-gold transition-colors">
               Dashboard
             </Link>
@@ -52,7 +51,6 @@ const Navbar = () => {
           </>
         ) : (
           <>
-            {/* TODO: All links currently redirect to /waitlist for early users. Use proper routes later. */}
             <Link href="/waitlist" className="text-sm font-semibold text-text hover:text-gold transition-colors">
               Log In
             </Link>
@@ -76,6 +74,7 @@ const Navbar = () => {
         </Link>
         <button
           className="text-text"
+          aria-label={isMenuOpen ? "Close menu" : "Open menu"}
           onClick={() => setIsMenuOpen(!isMenuOpen)}
         >
           <HugeiconsIcon icon={Menu01Icon} size={24} />

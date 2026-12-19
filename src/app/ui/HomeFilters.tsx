@@ -4,14 +4,8 @@ import React from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { FilterIcon, Cancel01Icon } from "@hugeicons/core-free-icons";
 import StyledSelect from "@/components/ui/StyledSelect";
-
-export interface FeedFilterValues {
-  pricingModel: string;
-  minPrice: string;
-  maxPrice: string;
-  rating: string;
-  radius: string;
-}
+import type { FeedFilterValues } from "@/lib/service-filters";
+export type { FeedFilterValues } from "@/lib/service-filters";
 
 export const EMPTY_FEED_FILTERS: FeedFilterValues = {
   pricingModel: "",

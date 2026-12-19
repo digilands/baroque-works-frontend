@@ -1,7 +1,13 @@
-import { describe, it, expect, vi } from "vitest";
-import { asArray } from "@/lib/server/queries";
+import { beforeEach, describe, it, expect, vi } from "vitest";
+import { asArray, getServicesFeed } from "@/lib/server/queries";
+import { backendGet } from "@/lib/server/backend";
 
 vi.mock("server-only", () => ({}));
+vi.mock("@/lib/server/backend", () => ({ backendGet: vi.fn() }));
+
+beforeEach(() => {
+  vi.mocked(backendGet).mockReset();
+});
 
 describe("asArray envelope normalization", () => {
   const rows = [{ _id: "1" }, { _id: "2" }];
@@ -25,5 +31,21 @@ describe("asArray envelope normalization", () => {
   it("returns [] when no key matches", () => {
     expect(asArray({ success: true }, "categories", "items", "data")).toEqual([]);
     expect(asArray(null, "categories")).toEqual([]);
+  });
+});
+
+describe("getServicesFeed", () => {
+  it("forwards coordinates and radius to the geospatial services query", async () => {
+    vi.mocked(backendGet).mockResolvedValue({ items: [] } as never);
+
+    await getServicesFeed({
+      latitude: 6.5244,
+      longitude: 3.3792,
+      radius: 25,
+    });
+
+    expect(backendGet).toHaveBeenCalledWith(
+      "/services?latitude=6.5244&longitude=3.3792&radius=25",
+    );
   });
 });

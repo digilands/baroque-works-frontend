@@ -5,10 +5,10 @@ import { useEffect } from "react";
 /** Dashboard segment boundary — e.g. backend unreachable during RSC render. */
 export default function DashboardError({
   error,
-  reset,
+  retry,
 }: {
   error: Error & { digest?: string };
-  reset: () => void;
+  retry: () => void;
 }) {
   useEffect(() => {
     console.error("Dashboard error:", error);
@@ -27,7 +27,7 @@ export default function DashboardError({
         temporarily unavailable.
       </p>
       <button
-        onClick={reset}
+        onClick={retry}
         className="px-6 py-3.5 bg-gray-900 text-white rounded-2xl text-sm font-bold hover:bg-black transition-all"
       >
         Try again

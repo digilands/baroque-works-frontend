@@ -15,20 +15,12 @@ import {
   useCreateJob,
   useUpdateJob,
 } from "@/hooks/useMarketplace";
+import { buildJobPayload, type JobFormValues } from "@/lib/job-payload";
 import type { JobUrgency } from "@/lib/api";
 import ImageUploader from "@/components/ui/ImageUploader";
 import type { UploadedFile } from "@/lib/api";
 
 const URGENCY_OPTIONS: JobUrgency[] = ["URGENT", "NORMAL", "FLEXIBLE"];
-
-interface JobFormValues {
-  title: string;
-  description: string;
-  category: string;
-  minBudget: string;
-  maxBudget: string;
-  urgency: JobUrgency | "";
-}
 
 const validationSchema = Yup.object({
   title: Yup.string()
@@ -90,24 +82,7 @@ export default function JobCreateForm({
       setFormError("Pin the job location on the map.");
       return;
     }
-    const payload = {
-      title: values.title.trim(),
-      description: values.description.trim(),
-      // Jobs persist the selected ServiceCategory ObjectId. The backend DTO
-      // should align its validation with the Mongoose schema for this field.
-      category: values.category,
-      budget: { min: Number(values.minBudget), max: Number(values.maxBudget) },
-      urgency: values.urgency as JobUrgency,
-      ...(images.length > 0 && {
-        image: images.map((file) => ({
-          url: file.secureUrl || file.url,
-          public_id: file.publicId,
-        })),
-      }),
-      location: {
-        coordinates: [picked.longitude, picked.latitude] as [number, number],
-      },
-    };
+    const payload = buildJobPayload(values, picked, images);
     try {
       if (isEdit && jobId) {
         await updateJob.mutateAsync({ id: jobId, input: payload });

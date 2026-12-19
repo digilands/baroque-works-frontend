@@ -46,7 +46,7 @@ export function SchedulePayCard({ requestedDate, requestedTime, financials }: Sc
            <span>₦{financials.tax.toLocaleString()}</span>
         </div>
         <div className="flex items-center justify-between text-gray-900 font-bold text-lg pt-2 mt-2 border-t border-dashed border-gray-200">
-           <span>Total Earnings</span>
+           <span>Estimated total</span>
            <span className="text-indigo-600">₦{financials.total.toLocaleString()}</span>
         </div>
       </div>

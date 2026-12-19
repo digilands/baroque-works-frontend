@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { HugeiconsIcon } from "@hugeicons/react";
 import Navigation03Icon from "@hugeicons/core-free-icons/Navigation03Icon";
@@ -32,7 +32,8 @@ const inputClasses =
 export default function SearchFilters({ categories, initial, currentGeo }: SearchFiltersProps) {
   const router = useRouter();
   const [values, setValues] = useState(initial);
-  const { requestLocation, clearLocation, status } = useGeolocation();
+  const { requestLocation, clearLocation, position, status } = useGeolocation();
+  const pendingLocationRef = useRef(false);
 
   const set = (key: keyof SearchFilterValues) => (value: string) =>
     setValues((v) => ({ ...v, [key]: value }));
@@ -41,7 +42,7 @@ export default function SearchFilters({ categories, initial, currentGeo }: Searc
     e: React.ChangeEvent<HTMLInputElement>,
   ) => setValues((v) => ({ ...v, [key]: e.target.value }));
 
-  const buildParams = (
+  const buildParams = useCallback((
     next: SearchFilterValues,
     geo: { lat: number; lng: number } | null | undefined,
   ) => {
@@ -60,9 +61,23 @@ export default function SearchFilters({ categories, initial, currentGeo }: Searc
       params.set("lng", String(effective.lng));
     }
     return params.toString();
-  };
+  }, [currentGeo]);
 
   const apply = () => router.push(`/search?${buildParams(values, undefined)}`);
+
+  useEffect(() => {
+    if (!pendingLocationRef.current) return;
+
+    if (status === "granted" && position) {
+      pendingLocationRef.current = false;
+      router.push(`/search?${buildParams(values, { lat: position.latitude, lng: position.longitude })}`);
+      return;
+    }
+
+    if (status === "denied" || status === "error" || status === "unsupported") {
+      pendingLocationRef.current = false;
+    }
+  }, [buildParams, position, router, status, values]);
 
   const switchTab = (tab: "services" | "pros") => {
     const next = { ...values, tab };
@@ -71,25 +86,8 @@ export default function SearchFilters({ categories, initial, currentGeo }: Searc
   };
 
   const useMyLocation = () => {
+    pendingLocationRef.current = true;
     requestLocation();
-    const started = Date.now();
-    const timer = setInterval(() => {
-      try {
-        const raw = window.localStorage.getItem("bw:geo");
-        if (raw) {
-          const cached = JSON.parse(raw) as { latitude: number; longitude: number; timestamp: number };
-          if (Date.now() - cached.timestamp < 60_000) {
-            clearInterval(timer);
-            router.push(
-              `/search?${buildParams(values, { lat: cached.latitude, lng: cached.longitude })}`,
-            );
-          }
-        }
-      } catch {
-        // ignore
-      }
-      if (Date.now() - started > 15_000) clearInterval(timer);
-    }, 500);
   };
 
   const dropLocation = () => {
@@ -212,6 +210,15 @@ export default function SearchFilters({ categories, initial, currentGeo }: Searc
         <HugeiconsIcon icon={Navigation03Icon} size={16} />
         {status === "locating" ? "Locating…" : currentGeo ? "Location on — update" : "Use my location"}
       </button>
+      {(status === "denied" || status === "error" || status === "unsupported") && (
+        <p role="status" className="text-xs leading-5 text-rose-600">
+          {status === "denied"
+            ? "Location access is blocked. Allow it in your browser settings and try again."
+            : status === "unsupported"
+              ? "This browser does not provide device location."
+              : "We couldn’t get a fresh location. Check your device settings and retry."}
+        </p>
+      )}
       {currentGeo && (
         <button onClick={dropLocation} className="w-full text-xs font-bold text-gray-400 hover:text-gray-700 transition-colors">
           Clear location filter

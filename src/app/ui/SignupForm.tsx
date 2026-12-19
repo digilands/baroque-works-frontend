@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, type MouseEvent } from "react";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import { useRouter } from "next/navigation";
@@ -18,6 +19,8 @@ import PasswordInput from "@/components/ui/PasswordInput";
 export default function SignupForm() {
   const router = useRouter();
   const signupMutation = useSignup();
+  const [googleLoading, setGoogleLoading] = useState(false);
+  const [emailRedirecting, setEmailRedirecting] = useState(false);
 
   const formik = useFormik({
     initialValues: {
@@ -40,16 +43,32 @@ export default function SignupForm() {
       try {
         await signupMutation.mutateAsync(values);
         // Signup sets session cookies — continue straight to role selection.
-        router.push("/auth/role-selection");
+        setEmailRedirecting(true);
+        router.replace("/auth/role-selection");
       } catch (err: unknown) {
+        setEmailRedirecting(false);
         formik.setFieldError("fullname", err instanceof Error ? err.message : "Registration failed. Please try again.");
       }
     },
   });
 
-  const handleGoogleSignup = () => {
-    window.location.href = `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/auth/google`;
+  const googleSignupUrl = `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/auth/google`;
+
+  const handleGoogleSignup = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (emailLoading || googleLoading) {
+      event.preventDefault();
+      return;
+    }
+    event.preventDefault();
+    setGoogleLoading(true);
+    // Let React paint the pending state before the full-page OAuth redirect.
+    window.setTimeout(() => {
+      // External navigation to the backend OAuth endpoint.
+      window.location.assign(googleSignupUrl);
+    }, 150);
   };
+
+  const emailLoading = formik.isSubmitting || signupMutation.isPending || emailRedirecting;
 
   return (
     <div className="flex flex-col justify-center bg-white px-2 py-4 md:px-4 md:py-6 w-full max-w-md mx-auto">
@@ -157,11 +176,21 @@ export default function SignupForm() {
 
         <button
           type="submit"
-          disabled={formik.isSubmitting || signupMutation.isPending}
+          disabled={emailLoading || googleLoading}
+          aria-live="polite"
           className="w-full py-3 bg-gray-900 text-white rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-black transition-all shadow-lg shadow-gray-200 active:scale-[0.98] disabled:opacity-70"
         >
-          {signupMutation.isPending ? "Creating..." : "Continue"}
-          <HugeiconsIcon icon={ArrowRight01Icon} size={18} />
+          {emailLoading ? (
+            <>
+              <span aria-hidden="true" className="h-4 w-4 rounded-full border-2 border-white/40 border-t-white animate-spin" />
+              {emailRedirecting ? "Taking you to setup…" : "Creating your account…"}
+            </>
+          ) : (
+            <>
+              Continue
+              <HugeiconsIcon icon={ArrowRight01Icon} size={18} />
+            </>
+          )}
         </button>
       </form>
 
@@ -172,14 +201,25 @@ export default function SignupForm() {
       </div>
 
       <div className="space-y-3">
-        <button
+        <a
+          href={googleSignupUrl}
           onClick={handleGoogleSignup}
-          type="button"
-          className="w-full py-3 bg-white border border-gray-100 text-gray-700 rounded-2xl font-bold flex items-center justify-center gap-3 hover:bg-gray-50 transition-all shadow-sm active:scale-[0.98]"
+          aria-disabled={emailLoading || googleLoading}
+          aria-live="polite"
+          className={`w-full py-3 bg-white border border-gray-100 text-gray-700 rounded-2xl font-bold flex items-center justify-center gap-3 hover:bg-gray-50 transition-all shadow-sm active:scale-[0.98] ${emailLoading || googleLoading ? "opacity-70 cursor-wait" : ""}`}
         >
-          <HugeiconsIcon icon={GoogleIcon} size={20} />
-          Sign up with Google
-        </button>
+          {googleLoading ? (
+            <>
+              <span aria-hidden="true" className="h-4 w-4 rounded-full border-2 border-indigo-200 border-t-indigo-600 animate-spin" />
+              Connecting to Google…
+            </>
+          ) : (
+            <>
+              <HugeiconsIcon icon={GoogleIcon} size={20} />
+              Sign up with Google
+            </>
+          )}
+        </a>
       </div>
 
       <p className="text-sm text-center mt-4 text-gray-500">
