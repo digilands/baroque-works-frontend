@@ -19,6 +19,7 @@ interface PasswordInputProps
  */
 export default function PasswordInput({
   className,
+  disabled,
   toggleLabel = "password",
   ...rest
 }: PasswordInputProps) {
@@ -34,9 +35,10 @@ export default function PasswordInput({
       <button
         type="button"
         onClick={() => setVisible((v) => !v)}
+        disabled={disabled}
         aria-label={visible ? `Hide ${toggleLabel}` : `Show ${toggleLabel}`}
         aria-pressed={visible}
-        className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 transition-colors hover:text-gray-700 focus:outline-none"
+        className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 transition-colors hover:text-gray-700 focus:outline-none disabled:cursor-not-allowed"
       >
         <HugeiconsIcon icon={visible ? ViewOffIcon : ViewIcon} size={20} />
       </button>

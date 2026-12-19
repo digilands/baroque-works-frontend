@@ -24,7 +24,7 @@ Copy `.env.example` to `.env.local` and fill in the values:
 | `NEXT_PUBLIC_MAPBOX_TOKEN` | Mapbox public token (maps, geocoding, location picker)  | —                                                          |
 | `GOOGLE_WEB_CLIENT_ID`     | Google OAuth client ID                                  | —                                                          |
 | `GOOGLE_WEB_CLIENT_SECRET` | Google OAuth client secret                              | —                                                          |
-| `GOOGLE_WEB_REDIRECT_URI`  | Google OAuth redirect URI                               | `http://localhost:3000/api/auth/google/callback`           |
+| `GOOGLE_WEB_REDIRECT_URI`  | Backend's frontend OAuth return URL                     | `http://localhost:8787/api/auth/google/callback` for `pnpm preview`; `http://localhost:3000/api/auth/google/callback` for `pnpm dev` |
 
 > `NEXT_PUBLIC_API_URL` must be set. Without it, server backend calls loop back to this app (HTML 404s or self-recursion) — `src/lib/server/backend.ts` logs a loud warning on first miss.
 
@@ -72,7 +72,7 @@ pnpm deploy
 pnpm cf-typegen
 ```
 
-Set the `NEXT_PUBLIC_*` build variables before running the build/deploy commands. Configure server-only production secrets in Cloudflare; for example, use `pnpm exec wrangler secret put GOOGLE_WEB_CLIENT_SECRET`. Set the production `GOOGLE_WEB_REDIRECT_URI` to the deployed app's `/api/auth/google/callback` URL. Local Wrangler development uses `.dev.vars`; this file is local-only and must not be committed.
+Set the `NEXT_PUBLIC_*` build variables before running the build/deploy commands. Configure server-only production secrets in Cloudflare; for example, use `pnpm exec wrangler secret put GOOGLE_WEB_CLIENT_SECRET`. The backend must be configured with the frontend return URL for the environment being tested: production should point to the deployed app's `/api/auth/google/callback`, while local Cloudflare preview should point to `http://localhost:8787/api/auth/google/callback`. The frontend cannot override a fixed backend redirect after OAuth completes. Local Wrangler development uses `.dev.vars`; this file is local-only and must not be committed.
 
 OpenNext uses the R2 incremental cache configured in `open-next.config.ts` and `wrangler.jsonc`. Create the production bucket once in the Cloudflare account used by Wrangler before uploading or deploying:
 

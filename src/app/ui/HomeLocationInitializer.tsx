@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useGeolocation } from "@/hooks/useGeolocation";
 
-const ATTEMPTED_KEY = "bw:home-location-attempted";
+const ATTEMPTED_KEY = "bw:home-location-refresh-attempted";
 
 export default function HomeLocationInitializer({
   category,
@@ -17,11 +17,13 @@ export default function HomeLocationInitializer({
 }) {
   const router = useRouter();
   const { position, status, requestLocation } = useGeolocation();
+  const pendingFreshLocation = useRef(false);
 
   useEffect(() => {
     if (geoActive) return;
 
-    if (position) {
+    if (pendingFreshLocation.current && status === "granted" && position) {
+      pendingFreshLocation.current = false;
       // Preserve every existing query param (category, filters, tabs…).
       const params = new URLSearchParams(window.location.search);
       params.set("lat", String(position.latitude));
@@ -32,10 +34,14 @@ export default function HomeLocationInitializer({
       return;
     }
 
-    if (status !== "idle" && status !== "granted") return;
-    if (window.sessionStorage.getItem(ATTEMPTED_KEY)) return;
+    if (pendingFreshLocation.current && (status === "denied" || status === "error" || status === "unsupported")) {
+      pendingFreshLocation.current = false;
+      return;
+    }
+    if (pendingFreshLocation.current || window.sessionStorage.getItem(ATTEMPTED_KEY)) return;
 
     window.sessionStorage.setItem(ATTEMPTED_KEY, "1");
+    pendingFreshLocation.current = true;
     requestLocation();
   }, [category, geoActive, position, radius, requestLocation, router, status]);
 

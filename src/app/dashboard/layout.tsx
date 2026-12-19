@@ -11,6 +11,7 @@ const SECTION_TITLES: Record<string, string> = {
   bookings: "My bookings",
   services: "Services",
   earnings: "Earnings",
+  spending: "My spending",
   calendar: "Calendar",
   messages: "Messages",
   settings: "Settings",

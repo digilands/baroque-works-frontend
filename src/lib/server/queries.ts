@@ -265,10 +265,22 @@ export async function getJobs(
 
 /** Single job. Throws ApiError(404) when missing. */
 export async function getJobById(id: string): Promise<ApiJob> {
-  const data = await backendGet<{ success: boolean; job: ApiJob }>(
-    `/jobs/${encodeURIComponent(id)}`,
-  );
-  return data.job;
+  const response = await backendGet<unknown>(`/jobs/${encodeURIComponent(id)}`);
+  const record = (value: unknown): Record<string, unknown> | null =>
+    typeof value === "object" && value !== null
+      ? (value as Record<string, unknown>)
+      : null;
+  const body = record(response);
+  const nested = record(body?.data);
+  const job = record(body?.job) ?? record(nested?.job) ?? nested ?? (body?._id ? body : null);
+
+  // The API's list routes use a few response envelopes. Accept the wrapped
+  // and direct job forms here too, while rejecting malformed successes before
+  // the detail page dereferences the response and falls into its error screen.
+  if (!job || typeof job.title !== "string" || typeof job.category !== "string") {
+    throw new ApiError(502, "INVALID_JOB_RESPONSE", "The job details response was incomplete.");
+  }
+  return job as unknown as ApiJob;
 }
 
 /** Hirer profile by ID. Throws ApiError(404) when missing. */
