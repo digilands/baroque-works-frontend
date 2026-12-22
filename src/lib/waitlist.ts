@@ -4,7 +4,6 @@ import type { JoinWaitlistInput, WaitlistIntent } from "@/lib/api";
 /** The 36 states + FCT, reused from the app-wide constant. */
 export const WAITLIST_CITIES = nigerianStates;
 
-export const WAITLIST_MAX_SERVICES = 20;
 export const WAITLIST_MIN_NAME = 2;
 export const WAITLIST_MAX_NAME = 100;
 export const WAITLIST_MIN_CUSTOM_SERVICE = 2;
@@ -54,6 +53,8 @@ export const WAITLIST_SERVICES: WaitlistServiceOption[] = [
   { value: "assembling", label: "Assembling" },
   { value: "painting", label: "Painting" },
 ];
+
+export const WAITLIST_MAX_SERVICES = WAITLIST_SERVICES.length;
 
 export interface WaitlistFormValues {
   name: string;

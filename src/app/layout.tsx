@@ -1,12 +1,17 @@
 import type { Metadata } from "next";
-import { Poppins } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import ClientProviders from "@/components/ClientProviders";
 
-const poppins = Poppins({
+const poppins = localFont({
+  src: [
+    { path: "./fonts/Poppins-Regular.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/Poppins-Medium.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/Poppins-SemiBold.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/Poppins-Bold.woff2", weight: "700", style: "normal" },
+  ],
   variable: "--font-poppins",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700", "800"], // Add necessary weights
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -14,8 +19,13 @@ export const metadata: Metadata = {
     default: "Handyman — Trusted local trade professionals",
     template: "%s · Handyman",
   },
+  icons: {
+    icon: "/handyman-logo.svg",
+    shortcut: "/handyman-logo.svg",
+    apple: "/handyman-logo.svg",
+  },
   description:
-    "Find vetted electricians, plumbers, carpenters, painters, and more across Nigeria. Book trusted local pros in minutes.",
+    "Join the HandyMan waitlist to connect with artisans and material vendors for home services.",
 };
 
 export default function RootLayout({

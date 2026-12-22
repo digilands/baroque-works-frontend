@@ -1,41 +1,53 @@
 import { test, expect } from "@playwright/test";
 
 test.describe("guest browsing", () => {
-  test("landing page renders hero", async ({ page }) => {
-    await page.goto("/");
-    await expect(page.getByText("Expert Hands.")).toBeVisible({ timeout: 30_000 });
-  });
-
-  test("landing auth links open login/signup while preserving the waitlist", async ({ page }) => {
+  test("landing page focuses on the waitlist and provider paths", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/");
-    await expect(page.getByRole("link", { name: "Log In" })).toHaveAttribute(
-      "href",
-      "/auth/login",
-    );
-    await expect(page.getByRole("link", { name: "Sign Up" })).toHaveAttribute(
-      "href",
-      "/auth/signup",
-    );
-    await expect(page.getByRole("link", { name: "Join Waitlist" })).toHaveAttribute(
+    await expect(
+      page.getByRole("heading", { name: "Find trusted hands for your home." }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "What do you need done?" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "How it will work" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "For material vendors" }),
+    ).toBeVisible();
+    await expect(page.getByRole("link", { name: "Join waitlist" }).first()).toHaveAttribute(
       "href",
       "/waitlist",
     );
+    await expect(page.getByRole("link", { name: "I need work done" })).toHaveAttribute(
+      "href",
+      "/waitlist",
+    );
+    await expect(page.getByRole("link", { name: "I want to get jobs" })).toHaveAttribute(
+      "href",
+      "/waitlist",
+    );
+    await expect(page.locator('link[rel="icon"]')).toHaveAttribute(
+      "href",
+      "/handyman-logo.svg",
+    );
+    await expect(page.getByText(/50k\+|100% insured|4\.8\/5|124\+ customers/i)).toHaveCount(0);
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.reload();
     await page.getByRole("button", { name: "Open menu" }).click();
-    await expect(page.getByRole("link", { name: "Log In" })).toHaveAttribute(
+    await expect(page.getByRole("link", { name: "Services" })).toHaveAttribute(
       "href",
-      "/auth/login",
+      "#services",
     );
-    await expect(page.getByRole("link", { name: "Sign Up" })).toHaveAttribute(
+    await expect(page.getByRole("link", { name: "How it works" })).toHaveAttribute(
       "href",
-      "/auth/signup",
+      "#how-it-works",
     );
-    await expect(page.getByRole("link", { name: "Join Waitlist" })).toHaveAttribute(
+    await expect(page.getByRole("link", { name: "For artisans and vendors" })).toHaveAttribute(
       "href",
-      "/waitlist",
+      "#for-providers",
     );
   });
 
