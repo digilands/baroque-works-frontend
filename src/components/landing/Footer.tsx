@@ -1,29 +1,17 @@
-"use client";
-import React from "react";
-import { HugeiconsIcon } from "@hugeicons/react";
-import { Wrench01Icon } from "@hugeicons/core-free-icons";
-import Image from "next/image";
+const CONTACT_EMAIL = "Handyman.byimperium@gmail.com";
 
-const Footer = () => {
+export default function Footer() {
   return (
-    <footer className="py-12 bg-[#FDFCF8] border-t border-gray-100 flex flex-col items-center justify-center text-center">
-      <div className="flex items-center gap-2 mb-4">
-        <Image src="/handyman-logo.svg" alt="Handyman" width={32} height={32} />
-        <span className="text-xl font-bold text-text">HandyMan</span>
-      </div>
-
-      <p className="text-sm text-gray-text1 mb-8 max-w-md px-4">
-        &copy; 2026 Handymen Localized Marketplace.<br /> 
-        Built for the community, by the community.
-      </p>
-
-      <div className="flex gap-6 text-xs text-gray-400">
-         <a href="#" className="hover:text-[#D4A556] transition-colors">Facebook</a>
-         <a href="#" className="hover:text-[#D4A556] transition-colors">Twitter</a>
-         <a href="#" className="hover:text-[#D4A556] transition-colors">Instagram</a>
+    <footer className="border-t border-[#E5E2DA] bg-white px-5 py-7 sm:px-8 lg:px-14">
+      <div className="mx-auto flex max-w-7xl flex-col gap-3 text-sm text-gray-text3 sm:flex-row sm:items-center sm:justify-between">
+        <p>© 2026 HandyMan Professional Services, a project of Imperium</p>
+        <a
+          href={`mailto:${CONTACT_EMAIL}`}
+          className="underline underline-offset-4 hover:text-text"
+        >
+          {CONTACT_EMAIL}
+        </a>
       </div>
     </footer>
   );
-};
-
-export default Footer;
+}
