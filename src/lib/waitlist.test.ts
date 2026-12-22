@@ -8,6 +8,7 @@ import {
   normalizePhone,
   validatePhone,
   validateWaitlist,
+  WAITLIST_MAX_SERVICES,
   type WaitlistFormValues,
 } from "@/lib/waitlist";
 
@@ -184,11 +185,22 @@ describe("validateWaitlist", () => {
   });
 
   it("blocks more than the maximum number of services", () => {
-    const services = Array.from({ length: 20 }, (_, i) => `service-${i}`);
+    const services = Array.from(
+      { length: WAITLIST_MAX_SERVICES },
+      (_, i) => `service-${i}`,
+    );
     const errors = validateWaitlist(
       makeValues({ services, otherChecked: true, otherService: "solar" }),
     );
     expect(errors.services).toBeTruthy();
+  });
+
+  it("allows all eight listed categories", () => {
+    const services = Array.from(
+      { length: WAITLIST_MAX_SERVICES },
+      (_, i) => `service-${i}`,
+    );
+    expect(validateWaitlist(makeValues({ services })).services).toBeUndefined();
   });
 });
 

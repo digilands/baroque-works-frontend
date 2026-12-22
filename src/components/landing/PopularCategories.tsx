@@ -1,59 +1,92 @@
-import React from "react";
-import Link from "next/link";
+import Image from "next/image";
 import { HugeiconsIcon } from "@hugeicons/react";
-import {
-  SolarPanel01Icon,
-  ElectricHome01Icon,
-  PaintBoardIcon,
-  Wrench01Icon
-} from "@hugeicons/core-free-icons";
+import { SolarPanel01Icon } from "@hugeicons/core-free-icons";
 
-export interface PopularCategory {
-  id?: string;
-  title: string;
-  image: string;
-  subtitle?: string;
-}
+const categories = [
+  {
+    title: "Plumbing",
+    description: "Leaks, pipes and drainage",
+    image: "/plumbing.jpg",
+    imageAlt: "Plumbing work",
+  },
+  {
+    title: "Electrical",
+    description: "Wiring, fittings and faults",
+    image: "/electrical-work.jpg",
+    imageAlt: "Electrical work",
+  },
+  {
+    title: "Solar installation",
+    description: "Panels, inverters and batteries",
+    image: null,
+    imageAlt: "",
+  },
+  {
+    title: "Construction",
+    description: "Building and renovation",
+    image: "/roof-fixing.jpg",
+    imageAlt: "Roof construction work",
+  },
+  {
+    title: "Cleaning",
+    description: "Homes and post-construction",
+    image: "/bathroom-cleaning.jpg",
+    imageAlt: "Home cleaning",
+  },
+  {
+    title: "Carpentry",
+    description: "Furniture, doors and fittings",
+    image: "/carpentry.jpg",
+    imageAlt: "Carpentry work",
+  },
+];
 
-const ICONS = [SolarPanel01Icon, ElectricHome01Icon, PaintBoardIcon, Wrench01Icon];
-
-export default function PopularCategories({ categories }: { categories: PopularCategory[] }) {
-  const visible = categories.filter((c) => c.image);
-  if (visible.length === 0) return null;
-
+export default function PopularCategories() {
   return (
-    <section className="py-16 px-4 md:px-12 bg-[#FDFCF8]">
-      <div className="flex justify-between items-end mb-8">
-        <h2 className="text-3xl font-bold text-text">Popular Categories</h2>
-        <div className="flex gap-2">
-            <button className="w-10 h-10 rounded-full border border-gray-200 flex items-center justify-center hover:bg-gray-50 transition-colors">
-                &larr;
-            </button>
-            <button className="w-10 h-10 rounded-full border border-gray-200 flex items-center justify-center hover:bg-gray-50 transition-colors">
-                &rarr;
-            </button>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
-        {visible.map((cat, index) => (
-          /* TODO: Category links currently redirect to /waitlist for early users. Use dynamic routing later. */
-          <Link href="/waitlist" key={cat.id ?? `cat-${index}`} className="group cursor-pointer block">
-            <div className="relative h-48 w-full rounded-2xl overflow-hidden mb-4">
-              <img
-                src={cat.image}
-                alt={cat.title}
-                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-              />
-              <div className="absolute bottom-3 left-3 w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-md">
-                 <HugeiconsIcon icon={ICONS[index % ICONS.length]} size={20} className="text-[#D4A556]" />
+    <section
+      id="services"
+      aria-labelledby="services-heading"
+      className="scroll-mt-20 bg-white px-5 py-16 sm:px-8 sm:py-20 lg:px-14"
+    >
+      <div className="mx-auto max-w-7xl">
+        <h2
+          id="services-heading"
+          className="mb-8 text-2xl font-bold text-text sm:text-3xl"
+        >
+          What do you need done?
+        </h2>
+        <ul className="grid grid-cols-1 gap-x-5 gap-y-7 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {categories.map((category) => (
+            <li key={category.title}>
+              <div className="relative mb-3 aspect-[4/3] overflow-hidden rounded-xl bg-[#F0EEE8]">
+                {category.image ? (
+                  <Image
+                    src={category.image}
+                    alt={category.imageAlt}
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 25vw"
+                    className="object-cover"
+                  />
+                ) : (
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#F0EEE8] via-[#F5F2EA] to-[#E9E4D9]"
+                  >
+                    <HugeiconsIcon
+                      icon={SolarPanel01Icon}
+                      size={56}
+                      className="text-gold"
+                    />
+                  </div>
+                )}
               </div>
-            </div>
-
-            <h3 className="font-bold text-lg text-text group-hover:text-[#D4A556] transition-colors">{cat.title}</h3>
-            {cat.subtitle && <p className="text-sm text-gray-text1">{cat.subtitle}</p>}
-          </Link>
-        ))}
+              <h3 className="font-semibold text-text">{category.title}</h3>
+              <p className="mt-1 text-sm leading-6 text-gray-text3">
+                {category.description}
+              </p>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
